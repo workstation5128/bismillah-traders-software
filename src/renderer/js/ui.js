@@ -1,3 +1,8 @@
+// Browsers turn a null/undefined/false child into the TEXT "null". Make replaceChildren/append ignore them (and accept arrays).
+const _rc = Element.prototype.replaceChildren, _ap = Element.prototype.append;
+const clean = (kids) => kids.flat(Infinity).filter((k) => k != null && k !== false);
+Element.prototype.replaceChildren = function (...kids) { return _rc.apply(this, clean(kids)); };
+Element.prototype.append = function (...kids) { return _ap.apply(this, clean(kids)); };
 // Tiny DOM helpers. Text is always inserted as text nodes (never innerHTML) so data can't inject markup.
 export function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -127,12 +132,7 @@ export function showFieldErrors(root, err, map = {}) {
 export const formError = (msg) => h('div', { class: 'form-error', role: 'alert' }, icon('alert'), h('span', null, msg));
 
 // ---- formatting ----
-export function fmtRs(paise) {
-  if (!Number.isInteger(paise)) return '\u2014';
-  const neg = paise < 0, a = Math.abs(paise);
-  const whole = Math.floor(a / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  return `${neg ? '-' : ''}Rs. ${whole}.${String(a % 100).padStart(2, '0')}`;
-}
+export { fmtRs, fmtNum, balanceWords } from './format.js';
 export { fmtDate, fmtTime, fmtDateTime, fmtDayDate, localToday } from './datetime.js';
 export function fmtBytes(n) {
   if (n < 1024) return `${n} B`;

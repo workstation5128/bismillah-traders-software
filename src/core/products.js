@@ -9,6 +9,9 @@ const { bad, notFound } = require('./errors');
 const { toPaise } = require('./money');
 const { audit } = require('./audit');
 const units = require('./units');
+const journal = require('./journal');
+const dates = require('./dates');
+const sync = require('./sync');
 
 const NOW = `strftime('%Y-%m-%dT%H:%M:%fZ','now')`;
 const MOVEMENT_LABEL = {
@@ -66,7 +69,54 @@ function toApi(r, canCost) {
   p.status = p.stockQty === 0 ? 'out' : (p.lowStockAlert > 0 && p.stockQty <= p.lowStockAlert ? 'low' : 'ok');
   return p;
 }
-const displayName = (p) => [p.name, p.brand && `(${p.brand})`, p.size].filter(Boolean).join(' ');
+function displayName(p) { return [p.name, p.brand && `(${p.brand})`, p.size].filter(Boolean).join(' '); }
+
+
+// ---------- stock <-> accounts ----------
+/**
+ * Every stock change that is not a sale/purchase posts a journal entry, so the Inventory account always agrees with stock:
+ *   opening stock         Dr Inventory           Cr Owner capital / opening balances
+ *   found stock (+)       Dr Inventory           Cr Stock loss and damage (a gain)
+ *   removed / damaged (-) Dr Stock loss/damage   Cr Inventory
+ * Valued at the product's cost price at that moment.
+ */
+function postStockEntry(db, { movementId, productName, type, change, unitCost, userId, date }) {
+  const value = Math.abs(change) * (unitCost || 0);
+  if (value === 0) return null;
+  const inbound = change > 0;
+  const lines = inbound
+    ? [{ account: '1200', debit: value }, { account: type === 'opening' ? '3000' : '5200', credit: value }]
+    : [{ account: '5200', debit: value }, { account: '1200', credit: value }];
+  const label = { opening: 'Opening stock', adjustment: 'Stock adjustment', damage: 'Damaged / lost stock', audit: 'Stock count' }[type] || 'Stock change';
+  return journal.postEntry(db, { date: date || dates.today(), description: `${label}: ${productName}`, lines, sourceType: 'stock', sourceId: movementId, idempotencyKey: 'stock:' + movementId, userId });
+}
+function backfillStockAccounting(db) {
+  const rows = db.all(`SELECT m.id, m.movement_type AS type, m.qty_change AS change, m.unit_cost, m.ts, m.user_id, p.name, p.brand, p.size, p.cost_price
+                         FROM stock_movements m JOIN products p ON p.id = m.product_id
+                        WHERE m.movement_type IN ('opening','adjustment','damage','audit') ORDER BY m.id`);
+  for (const r of rows) {
+    postStockEntry(db, { movementId: r.id, productName: displayName(r), type: r.type, change: r.change, unitCost: r.unit_cost ?? r.cost_price, userId: r.user_id, date: dates.localDate(new Date(r.ts)) });
+  }
+  return rows.length;
+}
+
+
+/**
+ * Keeps the Inventory account equal to (stock x cost price) for all products. When a cost price changes
+ * (a new purchase price, or an edit) the difference is posted as an explicit "Inventory Revaluation" entry,
+ * so nothing changes silently. Returns the posted amount (paise, + = inventory gained value) or 0.
+ */
+function syncInventoryValue(db, { userId, note, date } = {}) {
+  const want = db.get('SELECT COALESCE(SUM(stock_qty * cost_price),0) v FROM products').v;
+  const have = db.get(`SELECT COALESCE(SUM(l.debit - l.credit),0) v FROM journal_lines l JOIN accounts a ON a.id = l.account_id WHERE a.code = '1200'`).v;
+  const diff = want - have;
+  if (diff === 0) return 0;
+  const abs = Math.abs(diff);
+  journal.postEntry(db, { date: date || dates.today(), description: `Inventory revaluation: ${note || 'cost price change'}`,
+    lines: diff > 0 ? [{ account: '1200', debit: abs }, { account: '5210', credit: abs }] : [{ account: '5210', debit: abs }, { account: '1200', credit: abs }],
+    sourceType: 'revaluation', sourceId: null, userId });
+  return diff;
+}
 
 // ---------- the ONE place stock changes ----------
 /** Used by adjustments now and by billing / purchases / returns in later stages. Call inside or outside db.tx. */
@@ -84,6 +134,7 @@ function applyStock(db, { productId, change, type, refType, refId, note, userId,
       `INSERT INTO stock_movements(product_id,movement_type,qty_change,balance_after,unit_cost,ref_type,ref_id,note,user_id)
        VALUES (?,?,?,?,?,?,?,?,?)`,
       productId, type, change, next, unitCost ?? null, refType || null, refId == null ? null : String(refId), note || null, userId || null).lastInsertRowid;
+    sync.touch(db, 'product', productId);
     return { movementId, balance: next };
   });
 }
@@ -111,8 +162,10 @@ function createProduct(db, user, input) {
     recordPrices(db, id, f, user.id);
     const openingBottles = openingPacks * f.bottlesPerPack;
     if (openingBottles > 0) {
-      applyStock(db, { productId: id, change: openingBottles, type: 'opening', note: `Opening stock: ${openingPacks} packs x ${f.bottlesPerPack}`, userId: user.id, unitCost: f.costPrice });
+      const r = applyStock(db, { productId: id, change: openingBottles, type: 'opening', note: `Opening stock: ${openingPacks} packs x ${f.bottlesPerPack}`, userId: user.id, unitCost: f.costPrice });
+      postStockEntry(db, { movementId: r.movementId, productName: displayName({ name: f.name, brand: f.brand, size: f.size }), type: 'opening', change: openingBottles, unitCost: f.costPrice, userId: user.id });
     }
+    sync.touch(db, 'product', id);
     audit(db, user, 'product.created', 'product', id, { name: f.name, openingBottles });
     return { id, openingBottles };
   });
@@ -133,6 +186,8 @@ function updateProduct(db, user, id, input) {
       ['perPack', cur.bottles_per_pack, f.bottlesPerPack], ['perCarton', cur.bottles_per_carton, f.bottlesPerCarton], ['perCrate', cur.bottles_per_crate, f.bottlesPerCrate], ['alert', cur.low_stock_alert, f.lowStockAlert]]) {
       if (a !== b) changed[k] = [a, b];
     }
+    if (cur.cost_price !== f.costPrice) syncInventoryValue(db, { userId: user.id, note: `${f.name} cost ${cur.cost_price / 100} -> ${f.costPrice / 100}` });
+    sync.touch(db, 'product', id);
     audit(db, user, 'product.updated', 'product', id, changed);
   });
 }
@@ -142,6 +197,7 @@ function setActive(db, user, id, active) {
   if (!cur) throw notFound('Product not found.');
   db.tx(() => {
     db.run(`UPDATE products SET is_active = ?, updated_at = ${NOW} WHERE id = ?`, active ? 1 : 0, id);
+    sync.touch(db, 'product', id);
     audit(db, user, active ? 'product.activated' : 'product.deactivated', 'product', id);
   });
 }
@@ -168,6 +224,7 @@ function adjustStock(db, user, { productId, mode, qty, unit = 'piece', note }) {
   else { change = base - p.stockQty; type = 'audit'; if (change === 0) throw bad('The counted quantity matches the current stock. Nothing to change.', { qty: true }); }
   return db.tx(() => {
     const r = applyStock(db, { productId, change, type, note: reason, userId: user.id, unitCost: p0.cost_price });
+    postStockEntry(db, { movementId: r.movementId, productName: displayName(p0), type, change, unitCost: p0.cost_price, userId: user.id });
     audit(db, user, 'stock.' + type, 'product', productId, { change, balance: r.balance, reason });
     return { change, balance: r.balance, stockText: units.breakdown(p, r.balance).text };
   });
@@ -213,4 +270,4 @@ function stockMismatches(db) {
                    FROM products p LEFT JOIN stock_movements m ON m.product_id = p.id GROUP BY p.id HAVING cached <> ledger`);
 }
 
-module.exports = { createProduct, updateProduct, setActive, adjustStock, applyStock, listProducts, getProduct, lowStock, stockValue, lookups, stockMismatches, displayName, MOVEMENT_LABEL };
+module.exports = { syncInventoryValue, backfillStockAccounting, postStockEntry, createProduct, updateProduct, setActive, adjustStock, applyStock, listProducts, getProduct, lowStock, stockValue, lookups, stockMismatches, displayName, MOVEMENT_LABEL };

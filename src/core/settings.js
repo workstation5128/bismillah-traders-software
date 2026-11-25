@@ -12,6 +12,17 @@ const DEFAULTS = {
   receipt_width: '80',        // '58' | '80' | 'A4'
   session_idle_minutes: '60',
   low_stock_default: '24',
+  printer_name: '',            // empty = ask Windows every time
+  silent_print: '0',           // '1' = print straight to the chosen printer without the dialog
+  receipt_footer: 'Thank you for your business!',
+  receipt_show_logo: '1',
+  auto_backup_enabled: '1',
+  auto_backup_hours: '24',
+  auto_backup_keep: '14',
+  backup_copy_dir: '',
+  sheets_enabled: '0',
+  sheets_url: '',
+  sheets_token: '',
 };
 
 /** Keys a user may change through the UI, with validators. */
@@ -24,6 +35,17 @@ const EDITABLE = {
   receipt_width: (v) => oneOf(v, ['58', '80', 'A4'], 'Receipt width'),
   session_idle_minutes: (v) => range(v, 5, 1440, 'Auto sign-out'),
   low_stock_default: (v) => range(v, 0, 100000, 'Default low-stock alert'),
+  printer_name: (v) => { const s = String(v ?? '').trim(); if (s.length > 120) throw bad('Printer name is too long.'); return s; },
+  silent_print: (v) => oneOf(v, ['0', '1'], 'Silent printing'),
+  receipt_footer: (v) => { const s = String(v ?? '').trim(); if (s.length > 200) throw bad('Receipt footer is too long (max 200 characters).'); return s; },
+  receipt_show_logo: (v) => oneOf(v, ['0', '1'], 'Receipt logo'),
+  auto_backup_enabled: (v) => oneOf(v, ['0', '1'], 'Automatic backup'),
+  auto_backup_hours: (v) => range(v, 1, 168, 'Backup every (hours)'),
+  auto_backup_keep: (v) => range(v, 1, 60, 'Automatic backups to keep'),
+  backup_copy_dir: (v) => { const s = String(v ?? '').trim(); if (s.length > 240) throw bad('Folder path is too long.'); return s; },
+  sheets_enabled: (v) => oneOf(v, ['0', '1'], 'Google Sheets'),
+  sheets_url: (v) => { const s = String(v ?? '').trim(); if (!require('./sync').validUrl(s)) throw bad('This does not look like a Google Apps Script web app link. It should start with https://script.google.com/macros/s/ and end with /exec.'); return s; },
+  sheets_token: (v) => { const s = String(v ?? '').trim(); if (s && !/^[A-Za-z0-9_-]{8,64}$/.test(s)) throw bad('The secret code must be 8 to 64 letters or numbers.'); return s; },
 };
 
 function nonEmpty(v, label, max) {

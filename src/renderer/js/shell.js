@@ -10,6 +10,17 @@ const BUILT = {
   activity: () => import('./views/activity.js'),
   backup: () => import('./views/backup.js'),
   products: () => import('./views/products.js'),
+  customers: () => import('./views/customers.js'),
+  suppliers: () => import('./views/suppliers.js'),
+  billing: () => import('./views/billing.js'),
+  bills: () => import('./views/bills.js'),
+  purchases: () => import('./views/purchases.js'),
+  expenses: () => import('./views/expenses.js'),
+  bank: () => import('./views/bank.js'),
+  vouchers: () => import('./views/vouchers.js'),
+  dailysheet: () => import('./views/dailysheet.js'),
+  closing: () => import('./views/closing.js'),
+  reports: () => import('./views/reports.js'),
 };
 
 export const state = { settings: {}, health: null };

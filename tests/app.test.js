@@ -27,19 +27,20 @@ test('business details default to the real Bismillah Traders profile', async () 
 
 test('a fresh install contains no sample business records', async () => {
   const { app } = await adminApp();
-  const none = ['journal_entries', 'journal_lines'];
+  const none = ['journal_entries', 'journal_lines', 'sales', 'sale_items', 'products', 'party_vouchers', 'suppliers'];
   for (const t of none) assert.equal(app.db.get(`SELECT COUNT(*) n FROM ${t}`).n, 0, t);
   assert.equal(app.db.get('SELECT COUNT(*) n FROM users').n, 1);
+  assert.equal(app.db.get('SELECT COUNT(*) n FROM customers').n, 1, 'only the built-in Walk-in Customer');
 });
 
-test('dashboard reports "not live" rather than inventing numbers', async () => {
+test('dashboard shows real zeros on a fresh install', async () => {
   const { call } = await adminApp();
   const d = (await call('dashboard.summary', { mode: 'day', value: '2026-11-15' })).data;
   assert.equal(d.live, false);
-  for (const [k, v] of Object.entries(d.metrics)) {
-    if (k === 'stockValue') assert.equal(v, 0, 'stock value is a real zero (no products)');   // fed by Products (Stage 2)
-    else assert.equal(v, null, k);                                                              // still waiting for their modules
-  }
+  const names = ['sales', 'bills', 'cashReceived', 'udhaar', 'customerOutstanding', 'supplierPayable', 'purchases', 'grossProfit', 'expenses', 'netProfit', 'bankBalance', 'stockValue'];
+  assert.deepEqual(Object.keys(d.metrics).sort(), names.sort(), 'every dashboard figure now has a real source');
+  for (const [k, v] of Object.entries(d.metrics)) assert.equal(v, 0, k + ' is a real zero on a fresh install');
+  assert.deepEqual(d.recentBills, []);
   assert.equal((await call('dashboard.summary', { mode: 'day', value: 'nonsense' })).ok, false);
   assert.equal((await call('dashboard.summary', { mode: 'month', value: '2026-11' })).ok, true);
 });
@@ -74,7 +75,7 @@ test('manual backup is a complete, openable copy; integrity check passes', async
   const chk = (await call('system.integrityCheck')).data;
   assert.equal(chk.ok, true); assert.equal(chk.journalBalanced, true);
   const h = (await call('system.health')).data;
-  assert.equal(h.integrityOk, true); assert.equal(h.schemaVersion, 2); assert.ok(h.lastBackupAt);
+  assert.equal(h.integrityOk, true); assert.equal(h.schemaVersion, require('../src/core/migrations').slice(-1)[0].version); assert.ok(h.lastBackupAt);
 });
 
 test('unexpected errors are logged and not leaked to the user', async () => {

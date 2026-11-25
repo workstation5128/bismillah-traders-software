@@ -9,6 +9,11 @@ const { nextNumber } = require('./sequences');
 
 const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s)) && !Number.isNaN(Date.parse(s + 'T00:00:00Z'));
 
+/** A closed month is locked. (The table does not exist before upgrade 005, so a missing table means "nothing closed".) */
+function assertPeriodOpen(db, date) {
+  let row; try { row = db.get(`SELECT 1 x FROM month_closings WHERE month = ? AND status = 'closed'`, String(date).slice(0, 7)); } catch (_) { return; }
+  if (row) throw bad(`The month ${String(date).slice(0, 7)} is closed. Ask an administrator to reopen it first.`);
+}
 function accountId(db, codeOrId) {
   const a = typeof codeOrId === 'number'
     ? db.get('SELECT id, is_active FROM accounts WHERE id = ?', codeOrId)
@@ -28,6 +33,7 @@ function postEntry(db, { date, description, lines, sourceType, sourceId, idempot
   if (!Array.isArray(lines) || lines.length < 2) throw bad('A journal entry needs at least two lines.');
 
   return db.tx(() => {
+    assertPeriodOpen(db, date);
     if (idempotencyKey) {
       const ex = db.get('SELECT id, entry_no FROM journal_entries WHERE idempotency_key = ?', idempotencyKey);
       if (ex) return { id: ex.id, entryNo: ex.entry_no, duplicate: true };
@@ -96,4 +102,4 @@ function partyBalance(db, partyType, partyId) {
   return partyType === 'customer' ? r.d - r.c : r.c - r.d;
 }
 
-module.exports = { postEntry, reverseEntry, trialBalance, partyBalance };
+module.exports = { assertPeriodOpen, postEntry, reverseEntry, trialBalance, partyBalance };

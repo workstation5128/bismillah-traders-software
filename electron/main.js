@@ -51,6 +51,62 @@ if (!app.requestSingleInstanceLock()) {
       return net.fetch(pathToFileURL(file).toString());
     });
 
+    // ---- printing (needs the main process). Only a signed-in user may print; the HTML is shown in a script-less hidden window. ----
+    const signedIn = async (token) => (await backend.invoke('auth.me', {}, token)).ok;
+    ipcMain.handle('bt:printers', async (_e, req) => {
+      if (!(await signedIn(req?.token))) return { ok: false, error: 'Not signed in' };
+      try { const list = await win.webContents.getPrintersAsync(); return { ok: true, printers: list.map((p) => ({ name: p.name, displayName: p.displayName || p.name, isDefault: !!p.isDefault })) }; }
+      catch (e) { return { ok: false, error: String(e.message || e) }; }
+    });
+    ipcMain.handle('bt:print', async (_e, req) => {
+      if (!req || typeof req.html !== 'string' || req.html.length > 4000000) return { ok: false, error: 'Nothing to print.' };
+      if (!(await signedIn(req.token))) return { ok: false, error: 'Not signed in' };
+      const pw = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, javascript: false } });
+      try {
+        await pw.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(req.html));
+        return await new Promise((resolve) => {
+          pw.webContents.print({ silent: !!req.silent, deviceName: req.printerName || undefined, printBackground: true, margins: { marginType: 'none' } },
+            (success, reason) => resolve(success ? { ok: true } : { ok: false, error: reason || 'The printer did not accept the job.' }));
+        });
+      } catch (e) { logLine(path.join(app.getPath('userData'), 'logs'), 'print failed ' + (e.stack || e)); return { ok: false, error: String(e.message || e) }; }
+      finally { if (!pw.isDestroyed()) pw.destroy(); }
+    });
+
+    // ---- files: choose / save, PDF, restart after a restore ----
+    ipcMain.handle('bt:openFile', async (_e, req) => {
+      if (!(await signedIn(req?.token))) return { ok: false, error: 'Not signed in' };
+      const r = await dialog.showOpenDialog(win, { title: String(req.title || 'Choose a file'), properties: ['openFile'], filters: Array.isArray(req.filters) ? req.filters.slice(0, 4) : [] });
+      return r.canceled || !r.filePaths[0] ? { ok: true, canceled: true } : { ok: true, path: r.filePaths[0] };
+    });
+    const saveWithDialog = async (req, buffer) => {
+      const name = String(req.filename || 'file').replace(/[\\/:*?"<>|]+/g, '-').slice(0, 120);
+      const r = await dialog.showSaveDialog(win, { title: 'Save', defaultPath: path.join(app.getPath('documents'), name) });
+      if (r.canceled || !r.filePath) return { ok: true, canceled: true };
+      fs.writeFileSync(r.filePath, buffer); return { ok: true, path: r.filePath };
+    };
+    ipcMain.handle('bt:saveFile', async (_e, req) => {
+      if (!(await signedIn(req?.token))) return { ok: false, error: 'Not signed in' };
+      if (typeof req.base64 !== 'string' || req.base64.length > 60000000) return { ok: false, error: 'Nothing to save.' };
+      try { return await saveWithDialog(req, Buffer.from(req.base64, 'base64')); } catch (e) { return { ok: false, error: String(e.message || e) }; }
+    });
+    ipcMain.handle('bt:savePdf', async (_e, req) => {
+      if (!req || typeof req.html !== 'string' || req.html.length > 4000000) return { ok: false, error: 'Nothing to save.' };
+      if (!(await signedIn(req.token))) return { ok: false, error: 'Not signed in' };
+      const pw = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, javascript: false } });
+      try { await pw.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(req.html));
+        const pdf = await pw.webContents.printToPDF({ pageSize: 'A4', landscape: !!req.landscape, printBackground: true, margins: { marginType: 'none' } });
+        return await saveWithDialog(req, pdf); }
+      catch (e) { logLine(path.join(app.getPath('userData'), 'logs'), 'pdf failed ' + (e.stack || e)); return { ok: false, error: String(e.message || e) }; }
+      finally { if (!pw.isDestroyed()) pw.destroy(); }
+    });
+    ipcMain.handle('bt:relaunch', async (_e, req) => {
+      if (!(await signedIn(req?.token))) return { ok: false, error: 'Not signed in' };
+      setTimeout(() => { try { backend.close(); } catch (_) { /* ignore */ } app.relaunch(); app.exit(0); }, 400); return { ok: true };
+    });
+    // scheduled backup + Google Sheets sync: shortly after start, then every 30 minutes
+    const runTick = () => backend.tick().catch((e) => logLine(path.join(dataDir, 'logs'), 'tick failed ' + (e.stack || e)));
+    setTimeout(runTick, 10000); setInterval(runTick, 30 * 60 * 1000);
+
     Menu.setApplicationMenu(null);
     win = new BrowserWindow({
       width: 1440, height: 900, minWidth: 1100, minHeight: 680,
