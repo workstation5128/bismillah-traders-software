@@ -65,3 +65,16 @@ test('money formatting for screens and balance wording', async () => {
   assert.equal(f.balanceWords(5000), 'Owes you Rs. 50.00'); assert.equal(f.balanceWords(-5000), 'Advance Rs. 50.00'); assert.equal(f.balanceWords(0), 'Nothing due');
   assert.equal(f.balanceWords(5000, 'supplier'), 'You owe Rs. 50.00');
 });
+
+test('old bills preserve legacy crate history while new bills only record empty bottles', async () => {
+  const { buildReceiptHtml } = await load();
+  const s = sale({ emptyMovements: [
+    { itemType: 'bottle', action: 'given', quantity: 12 },
+    { itemType: 'bottle', action: 'returned', quantity: 4 },
+    { itemType: 'crate', action: 'given', quantity: 1 },
+  ] });
+  for (const width of ['58', '80', 'A4']) {
+    const html = buildReceiptHtml({ sale: s, business: biz, width });
+    for (const phrase of ['Empty bottles', 'given', 'returned', 'Legacy crates', '12', '4', '1']) assert.ok(html.includes(phrase), `${width}: ${phrase}`);
+  }
+});

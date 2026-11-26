@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, Menu, dialog, shell, protocol, net } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, Tray, nativeImage, dialog, shell, protocol } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { serve: serveRenderer } = require('./protocol');
@@ -10,7 +10,10 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 
 const VERSION = app.getVersion();
 let win = null;
+let tray = null;
 let backend = null;
+let isQuitting = false;
+const launchedForBackgroundSync = process.argv.includes('--background');
 
 function logLine(dir, text) {
   try {
@@ -22,13 +25,18 @@ function logLine(dir, text) {
 if (!app.requestSingleInstanceLock()) {
   app.quit(); // two copies writing to one database would be dangerous
 } else {
-  app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+  app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
 
   process.on('uncaughtException', (e) => logLine(path.join(app.getPath('userData'), 'logs'), 'uncaughtException ' + (e.stack || e)));
   process.on('unhandledRejection', (e) => logLine(path.join(app.getPath('userData'), 'logs'), 'unhandledRejection ' + (e?.stack || e)));
 
   app.whenReady().then(() => {
     const dataDir = app.getPath('userData'); // %AppData%\Bismillah Traders POS
+    // Keep the background sync agent available after the main window is closed.
+    if (app.isPackaged) {
+      try { app.setLoginItemSettings({ openAtLogin: true, path: process.execPath, args: ['--background'] }); }
+      catch (e) { logLine(path.join(dataDir, 'logs'), 'login startup registration failed ' + e.message); }
+    }
     try {
       const { createApp } = require('../src/ipc/registry');
       backend = createApp({ dataDir, version: VERSION });
@@ -104,7 +112,7 @@ if (!app.requestSingleInstanceLock()) {
     });
     // scheduled backup + Google Sheets sync: shortly after start, then every 30 minutes
     const runTick = () => backend.tick().catch((e) => logLine(path.join(dataDir, 'logs'), 'tick failed ' + (e.stack || e)));
-    setTimeout(runTick, 10000); setInterval(runTick, 30 * 60 * 1000);
+    setTimeout(runTick, 10000); setInterval(runTick, 5 * 60 * 1000);
 
     Menu.setApplicationMenu(null);
     win = new BrowserWindow({
@@ -117,11 +125,34 @@ if (!app.requestSingleInstanceLock()) {
         devTools: !app.isPackaged, spellcheck: false,
       },
     });
-    win.once('ready-to-show', () => { win.maximize(); win.show(); });
+    win.once('ready-to-show', () => { win.maximize(); if (!launchedForBackgroundSync) win.show(); });
+    const iconPath = path.join(__dirname, '..', 'build', 'icon.png');
+    try {
+      const trayImage = nativeImage.createFromPath(iconPath);
+      tray = new Tray(trayImage.isEmpty() ? nativeImage.createEmpty() : trayImage);
+      tray.setToolTip('Bismillah Traders POS - background sync active');
+      tray.setContextMenu(Menu.buildFromTemplate([
+        { label: 'Open Bismillah Traders POS', click: () => { if (win) { win.show(); if (win.isMinimized()) win.restore(); win.focus(); } } },
+        { label: 'Sync now', click: () => runTick() },
+        { type: 'separator' },
+        { label: 'Exit completely', click: () => { isQuitting = true; app.quit(); } },
+      ]));
+      tray.on('click', () => { if (win) { win.show(); if (win.isMinimized()) win.restore(); win.focus(); } });
+    } catch (e) { logLine(path.join(dataDir, 'logs'), 'tray setup failed ' + (e.stack || e)); }
+    win.on('close', (event) => {
+      if (!isQuitting) { event.preventDefault(); win.hide(); }
+    });
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://')) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url); } });
     win.loadURL('app://bt/index.html');
   });
 
-  app.on('window-all-closed', () => { try { backend?.close(); } catch (_) { /* ignore */ } app.quit(); });
+  app.on('before-quit', () => {
+    isQuitting = true;
+    try { backend?.close(); } catch (e) { logLine(path.join(app.getPath('userData'), 'logs'), 'database close failed ' + e.message); }
+    backend = null;
+    try { tray?.destroy(); } catch (_) { /* ignore */ }
+    tray = null;
+  });
+  app.on('window-all-closed', () => { /* stay alive in the system tray for background sync */ });
 }

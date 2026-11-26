@@ -1,0 +1,869 @@
+
+> bismillah-traders-pos@1.0.4 test
+> node --test
+
+TAP version 13
+# (node:882) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: settings: only whitelisted, validated keys can change
+ok 1 - settings: only whitelisted, validated keys can change
+  ---
+  duration_ms: 164.776597
+  type: 'test'
+  ...
+# Subtest: business details default to the real Bismillah Traders profile
+ok 2 - business details default to the real Bismillah Traders profile
+  ---
+  duration_ms: 110.237017
+  type: 'test'
+  ...
+# Subtest: a fresh install contains no sample business records
+ok 3 - a fresh install contains no sample business records
+  ---
+  duration_ms: 108.277474
+  type: 'test'
+  ...
+# Subtest: dashboard shows real zeros on a fresh install
+ok 4 - dashboard shows real zeros on a fresh install
+  ---
+  duration_ms: 108.780036
+  type: 'test'
+  ...
+# Subtest: data survives closing and reopening the app (persistence)
+ok 5 - data survives closing and reopening the app (persistence)
+  ---
+  duration_ms: 156.942797
+  type: 'test'
+  ...
+# Subtest: manual backup is a complete, openable copy; integrity check passes
+ok 6 - manual backup is a complete, openable copy; integrity check passes
+  ---
+  duration_ms: 122.84946
+  type: 'test'
+  ...
+# Subtest: unexpected errors are logged and not leaked to the user
+ok 7 - unexpected errors are logged and not leaked to the user
+  ---
+  duration_ms: 113.669089
+  type: 'test'
+  ...
+# Subtest: unknown channels are rejected
+ok 8 - unknown channels are rejected
+  ---
+  duration_ms: 105.736998
+  type: 'test'
+  ...
+# (node:889) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: password hashes are salted and verify correctly
+ok 9 - password hashes are salted and verify correctly
+  ---
+  duration_ms: 179.834858
+  type: 'test'
+  ...
+# Subtest: first-run setup works once, enforces password rules, and signs in
+ok 10 - first-run setup works once, enforces password rules, and signs in
+  ---
+  duration_ms: 118.145816
+  type: 'test'
+  ...
+# Subtest: no default credentials exist on a fresh install
+ok 11 - no default credentials exist on a fresh install
+  ---
+  duration_ms: 23.380283
+  type: 'test'
+  ...
+# Subtest: wrong passwords lock the account for 5 minutes, then it recovers
+ok 12 - wrong passwords lock the account for 5 minutes, then it recovers
+  ---
+  duration_ms: 372.133556
+  type: 'test'
+  ...
+# Subtest: login error does not reveal whether the username exists
+ok 13 - login error does not reveal whether the username exists
+  ---
+  duration_ms: 155.228263
+  type: 'test'
+  ...
+# Subtest: sessions: required, idle-expiry, logout
+ok 14 - sessions: required, idle-expiry, logout
+  ---
+  duration_ms: 153.183918
+  type: 'test'
+  ...
+# Subtest: cashier role is limited; admin can manage users
+ok 15 - cashier role is limited; admin can manage users
+  ---
+  duration_ms: 315.269515
+  type: 'test'
+  ...
+# Subtest: cannot remove the last administrator or deactivate yourself
+ok 16 - cannot remove the last administrator or deactivate yourself
+  ---
+  duration_ms: 222.479219
+  type: 'test'
+  ...
+# Subtest: deactivating or resetting a user kills their live session
+ok 17 - deactivating or resetting a user kills their live session
+  ---
+  duration_ms: 216.334095
+  type: 'test'
+  ...
+# Subtest: activity log records actions and is append-only
+ok 18 - activity log records actions and is append-only
+  ---
+  duration_ms: 154.135873
+  type: 'test'
+  ...
+# (node:896) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/workpos/bismillah-traders-pos/src/renderer/js/datetime.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /mnt/data/workpos/bismillah-traders-pos/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 12-hour clock is correct at midnight, noon and end of day
+ok 19 - 12-hour clock is correct at midnight, noon and end of day
+  ---
+  duration_ms: 9.965084
+  type: 'test'
+  ...
+# Subtest: date formats follow the Settings choice
+ok 20 - date formats follow the Settings choice
+  ---
+  duration_ms: 0.453255
+  type: 'test'
+  ...
+# Subtest: database time (UTC) is shown as Pakistan local time, including across midnight
+ok 21 - database time (UTC) is shown as Pakistan local time, including across midnight
+  ---
+  duration_ms: 0.287201
+  type: 'test'
+  ...
+# Subtest: "today" uses local time, not UTC (UTC is still yesterday until 5 AM in Pakistan)
+ok 22 - "today" uses local time, not UTC (UTC is still yesterday until 5 AM in Pakistan)
+  ---
+  duration_ms: 0.66356
+  type: 'test'
+  ...
+# (node:907) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: balanced entry posts; unbalanced / malformed entries are rejected
+ok 23 - balanced entry posts; unbalanced / malformed entries are rejected
+  ---
+  duration_ms: 25.021582
+  type: 'test'
+  ...
+# Subtest: same idempotency key never posts twice
+ok 24 - same idempotency key never posts twice
+  ---
+  duration_ms: 17.343221
+  type: 'test'
+  ...
+# Subtest: posted entries cannot be edited or deleted (database triggers)
+ok 25 - posted entries cannot be edited or deleted (database triggers)
+  ---
+  duration_ms: 18.602433
+  type: 'test'
+  ...
+# Subtest: reversal cancels the original exactly, once only
+ok 26 - reversal cancels the original exactly, once only
+  ---
+  duration_ms: 23.085047
+  type: 'test'
+  ...
+# Subtest: trial balance respects date range and always balances
+ok 27 - trial balance respects date range and always balances
+  ---
+  duration_ms: 19.602461
+  type: 'test'
+  ...
+# Subtest: a failure mid-posting rolls the whole entry back
+ok 28 - a failure mid-posting rolls the whole entry back
+  ---
+  duration_ms: 19.758224
+  type: 'test'
+  ...
+# (node:914) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: fresh database gets the full schema and no backup
+ok 29 - fresh database gets the full schema and no backup
+  ---
+  duration_ms: 21.002815
+  type: 'test'
+  ...
+# Subtest: re-running is a no-op
+ok 30 - re-running is a no-op
+  ---
+  duration_ms: 17.518589
+  type: 'test'
+  ...
+# Subtest: upgrade of existing data takes a safety backup and keeps all rows
+ok 31 - upgrade of existing data takes a safety backup and keeps all rows
+  ---
+  duration_ms: 32.850525
+  type: 'test'
+  ...
+# Subtest: a failing migration rolls back completely and reports the backup
+ok 32 - a failing migration rolls back completely and reports the backup
+  ---
+  duration_ms: 26.562503
+  type: 'test'
+  ...
+# Subtest: data from a NEWER app version is refused untouched
+ok 33 - data from a NEWER app version is refused untouched
+  ---
+  duration_ms: 18.235305
+  type: 'test'
+  ...
+# (node:921) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: expense categories: the ten from your list plus bank charges, custom ones can be added
+ok 34 - expense categories: the ten from your list plus bank charges, custom ones can be added
+  ---
+  duration_ms: 147.051176
+  type: 'test'
+  ...
+# Subtest: expense: posts to its own account, cash or bank, numbered, cancellable once
+ok 35 - expense: posts to its own account, cash or bank, numbered, cancellable once
+  ---
+  duration_ms: 147.384637
+  type: 'test'
+  ...
+# Subtest: bank and cash: opening balance, deposit, withdrawal, transfer, charges - transfers are never income or expense
+ok 36 - bank and cash: opening balance, deposit, withdrawal, transfer, charges - transfers are never income or expense
+  ---
+  duration_ms: 126.064286
+  type: 'test'
+  ...
+# Subtest: customer, supplier and bill payments go to the chosen bank account (or the default)
+ok 37 - customer, supplier and bill payments go to the chosen bank account (or the default)
+  ---
+  duration_ms: 143.143066
+  type: 'test'
+  ...
+# Subtest: general vouchers: payment, receipt and journal; balanced, numbered, printable, cancellable
+ok 38 - general vouchers: payment, receipt and journal; balanced, numbered, printable, cancellable
+  ---
+  duration_ms: 131.587626
+  type: 'test'
+  ...
+# Subtest: voucher register covers every kind of voucher in the system
+ok 39 - voucher register covers every kind of voucher in the system
+  ---
+  duration_ms: 124.710687
+  type: 'test'
+  ...
+# Subtest: daily sheet comes from real transactions: opening + movements = closing, and it matches the cash account
+ok 40 - daily sheet comes from real transactions: opening + movements = closing, and it matches the cash account
+  ---
+  duration_ms: 134.240382
+  type: 'test'
+  ...
+# Subtest: profit and loss: Gross Profit = Net Sales - COGS; Net Operating Profit = Gross Profit - Expenses; collections and transfers are not sales or expenses
+ok 41 - profit and loss: Gross Profit = Net Sales - COGS; Net Operating Profit = Gross Profit - Expenses; collections and transfers are not sales or expenses
+  ---
+  duration_ms: 140.282214
+  type: 'test'
+  ...
+# Subtest: month closing: snapshot, lock, no duplicate closing, reopen only with reason and password
+ok 42 - month closing: snapshot, lock, no duplicate closing, reopen only with reason and password
+  ---
+  duration_ms: 298.857787
+  type: 'test'
+  ...
+# Subtest: cashier cannot reach money screens; dashboard shows profit, expenses and bank for admins only where cost is involved
+ok 43 - cashier cannot reach money screens; dashboard shows profit, expenses and bank for admins only where cost is involved
+  ---
+  duration_ms: 314.005217
+  type: 'test'
+  ...
+# Subtest: toPaise parses common inputs exactly
+ok 44 - toPaise parses common inputs exactly
+  ---
+  duration_ms: 1.22154
+  type: 'test'
+  ...
+# Subtest: toPaise rejects garbage
+ok 45 - toPaise rejects garbage
+  ---
+  duration_ms: 0.519846
+  type: 'test'
+  ...
+# Subtest: fmt formats with grouping
+ok 46 - fmt formats with grouping
+  ---
+  duration_ms: 0.543368
+  type: 'test'
+  ...
+# Subtest: mul and percent are exact
+ok 47 - mul and percent are exact
+  ---
+  duration_ms: 0.222331
+  type: 'test'
+  ...
+# (node:935) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: customer: validation, duplicates, walk-in is separate
+ok 48 - customer: validation, duplicates, walk-in is separate
+  ---
+  duration_ms: 128.390444
+  type: 'test'
+  ...
+# Subtest: opening balance goes through the accounts (udhaar and advance), and cannot be edited later
+ok 49 - opening balance goes through the accounts (udhaar and advance), and cannot be edited later
+  ---
+  duration_ms: 114.824917
+  type: 'test'
+  ...
+# Subtest: receive payment: partial, full, advance, bank method, double-click safe
+ok 50 - receive payment: partial, full, advance, bank method, double-click safe
+  ---
+  duration_ms: 170.496583
+  type: 'test'
+  ...
+# Subtest: cancelling a receipt restores the debt exactly, once
+ok 51 - cancelling a receipt restores the debt exactly, once
+  ---
+  duration_ms: 120.569499
+  type: 'test'
+  ...
+# Subtest: adjustments need a reason and use their own voucher and account
+ok 52 - adjustments need a reason and use their own voucher and account
+  ---
+  duration_ms: 117.076645
+  type: 'test'
+  ...
+# Subtest: ledger: running balance, classification, and totals that always add up
+ok 53 - ledger: running balance, classification, and totals that always add up
+  ---
+  duration_ms: 113.05635
+  type: 'test'
+  ...
+# Subtest: suppliers: payable balance, payments reduce it, advance and cancel work
+ok 54 - suppliers: payable balance, payments reduce it, advance and cancel work
+  ---
+  duration_ms: 115.990219
+  type: 'test'
+  ...
+# Subtest: search finds customers by name or phone and shows their balance
+ok 55 - search finds customers by name or phone and shows their balance
+  ---
+  duration_ms: 119.894772
+  type: 'test'
+  ...
+# Subtest: walk-in is protected; disabled customers keep their balance
+ok 56 - walk-in is protected; disabled customers keep their balance
+  ---
+  duration_ms: 123.167585
+  type: 'test'
+  ...
+# Subtest: cashier can add customers and take payments, nothing more; suppliers are admin-only
+ok 57 - cashier can add customers and take payments, nothing more; suppliers are admin-only
+  ---
+  duration_ms: 340.421072
+  type: 'test'
+  ...
+# Subtest: vouchers cannot be deleted or edited at database level
+ok 58 - vouchers cannot be deleted or edited at database level
+  ---
+  duration_ms: 112.332363
+  type: 'test'
+  ...
+# Subtest: unit maths: your Cola example (50 packs x 12 = 600 bottles, Rs.40/45/43)
+ok 59 - unit maths: your Cola example (50 packs x 12 = 600 bottles, Rs.40/45/43)
+  ---
+  duration_ms: 2.168377
+  type: 'test'
+  ...
+# (node:945) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/workpos/bismillah-traders-pos/src/renderer/js/units.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /mnt/data/workpos/bismillah-traders-pos/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:945) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# Subtest: the UI copy of the unit maths is identical to the core copy
+ok 60 - the UI copy of the unit maths is identical to the core copy
+  ---
+  duration_ms: 11.925014
+  type: 'test'
+  ...
+# Subtest: creating a product posts opening stock as a movement; stock is in single bottles
+ok 61 - creating a product posts opening stock as a movement; stock is in single bottles
+  ---
+  duration_ms: 126.239856
+  type: 'test'
+  ...
+# Subtest: validation: required fields, whole numbers, money, duplicates
+ok 62 - validation: required fields, whole numbers, money, duplicates
+  ---
+  duration_ms: 133.146979
+  type: 'test'
+  ...
+# Subtest: editing keeps stock and history; price changes are recorded; pack size change does not change bottles
+ok 63 - editing keeps stock and history; price changes are recorded; pack size change does not change bottles
+  ---
+  duration_ms: 110.906836
+  type: 'test'
+  ...
+# Subtest: stock adjustments: add, remove, damage, count - with reasons, and never below zero
+ok 64 - stock adjustments: add, remove, damage, count - with reasons, and never below zero
+  ---
+  duration_ms: 115.804116
+  type: 'test'
+  ...
+# Subtest: database itself refuses negative stock and edits to movement history
+ok 65 - database itself refuses negative stock and edits to movement history
+  ---
+  duration_ms: 137.787596
+  type: 'test'
+  ...
+# Subtest: integrity check detects a stock figure that no longer matches its movements
+ok 66 - integrity check detects a stock figure that no longer matches its movements
+  ---
+  duration_ms: 127.148583
+  type: 'test'
+  ...
+# Subtest: list: search, category, low-stock filter, inactive hidden; low-stock and stock value feed the dashboard
+ok 67 - list: search, category, low-stock filter, inactive hidden; low-stock and stock value feed the dashboard
+  ---
+  duration_ms: 125.671899
+  type: 'test'
+  ...
+# Subtest: cashier can see products but never cost prices, and cannot change anything
+ok 68 - cashier can see products but never cost prices, and cannot change anything
+  ---
+  duration_ms: 326.780449
+  type: 'test'
+  ...
+# Subtest: app:// URLs map to real files with the right MIME type
+ok 69 - app:// URLs map to real files with the right MIME type
+  ---
+  duration_ms: 5.827823
+  type: 'test'
+  ...
+# Subtest: paths outside the renderer folder are refused
+ok 70 - paths outside the renderer folder are refused
+  ---
+  duration_ms: 0.30602
+  type: 'test'
+  ...
+# Subtest: every screen the sidebar can open is a real file served as JavaScript
+ok 71 - every screen the sidebar can open is a real file served as JavaScript
+  ---
+  duration_ms: 4.582012
+  type: 'test'
+  ...
+# Subtest: every relative import in the renderer points to a file that exists
+ok 72 - every relative import in the renderer points to a file that exists
+  ---
+  duration_ms: 7.121689
+  type: 'test'
+  ...
+# (node:963) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: purchase on credit: stock up, supplier payable up, accounts balanced
+ok 73 - purchase on credit: stock up, supplier payable up, accounts balanced
+  ---
+  duration_ms: 206.467572
+  type: 'test'
+  ...
+# Subtest: partial and full payment with the purchase, by cash or bank
+ok 74 - partial and full payment with the purchase, by cash or bank
+  ---
+  duration_ms: 121.638602
+  type: 'test'
+  ...
+# Subtest: new cost price: product follows the latest purchase and the difference is a visible revaluation
+ok 75 - new cost price: product follows the latest purchase and the difference is a visible revaluation
+  ---
+  duration_ms: 122.260931
+  type: 'test'
+  ...
+# Subtest: editing a product cost also revalues stock in the open
+ok 76 - editing a product cost also revalues stock in the open
+  ---
+  duration_ms: 118.420809
+  type: 'test'
+  ...
+# Subtest: duplicate Save makes one purchase; failures leave nothing behind
+ok 77 - duplicate Save makes one purchase; failures leave nothing behind
+  ---
+  duration_ms: 120.872381
+  type: 'test'
+  ...
+# Subtest: purchase return: stock down at current cost, supplier balance down, refund optional
+ok 78 - purchase return: stock down at current cost, supplier balance down, refund optional
+  ---
+  duration_ms: 128.562009
+  type: 'test'
+  ...
+# Subtest: cancelling a purchase reverses stock, payable and accounts - unless the goods were already sold
+ok 79 - cancelling a purchase reverses stock, payable and accounts - unless the goods were already sold
+  ---
+  duration_ms: 135.817235
+  type: 'test'
+  ...
+# Subtest: records are permanent; lists, filters and dashboard figures work; cashier has no access
+ok 80 - records are permanent; lists, filters and dashboard figures work; cashier has no access
+  ---
+  duration_ms: 330.498321
+  type: 'test'
+  ...
+# Subtest: 100 lines in one purchase; the books still balance after a mixed history
+ok 81 - 100 lines in one purchase; the books still balance after a mixed history
+  ---
+  duration_ms: 257.174959
+  type: 'test'
+  ...
+# (node:970) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/workpos/bismillah-traders-pos/src/renderer/js/receipt.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /mnt/data/workpos/bismillah-traders-pos/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 80 mm receipt carries everything the master prompt asks for
+ok 82 - 80 mm receipt carries everything the master prompt asks for
+  ---
+  duration_ms: 14.092938
+  type: 'test'
+  ...
+# Subtest: 58 mm is narrower; walk-in receipts have no customer balances; cancelled bills are stamped
+ok 83 - 58 mm is narrower; walk-in receipts have no customer balances; cancelled bills are stamped
+  ---
+  duration_ms: 0.548456
+  type: 'test'
+  ...
+# Subtest: A4 invoice has a full table, totals, balances and signature lines
+ok 84 - A4 invoice has a full table, totals, balances and signature lines
+  ---
+  duration_ms: 0.945978
+  type: 'test'
+  ...
+# Subtest: customer-supplied text can never inject markup into a printout
+ok 85 - customer-supplied text can never inject markup into a printout
+  ---
+  duration_ms: 2.022208
+  type: 'test'
+  ...
+# Subtest: statement lists every row with running balance and the right totals
+ok 86 - statement lists every row with running balance and the right totals
+  ---
+  duration_ms: 0.845562
+  type: 'test'
+  ...
+# Subtest: money formatting for screens and balance wording
+ok 87 - money formatting for screens and balance wording
+  ---
+  duration_ms: 0.561082
+  type: 'test'
+  ...
+# Subtest: old bills preserve legacy crate history while new bills only record empty bottles
+ok 88 - old bills preserve legacy crate history while new bills only record empty bottles
+  ---
+  duration_ms: 0.669691
+  type: 'test'
+  ...
+# (node:981) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: sales reports: daily, monthly, yearly agree with each other and with the bills
+ok 89 - sales reports: daily, monthly, yearly agree with each other and with the bills
+  ---
+  duration_ms: 161.268865
+  type: 'test'
+  ...
+# Subtest: product, brand, retail-vs-wholesale and customer reports add up
+ok 90 - product, brand, retail-vs-wholesale and customer reports add up
+  ---
+  duration_ms: 129.780342
+  type: 'test'
+  ...
+# Subtest: purchase, expense, supplier, customer, stock and low-stock reports
+ok 91 - purchase, expense, supplier, customer, stock and low-stock reports
+  ---
+  duration_ms: 134.204793
+  type: 'test'
+  ...
+# Subtest: profit and loss report: every line follows the formulas
+ok 92 - profit and loss report: every line follows the formulas
+  ---
+  duration_ms: 132.951608
+  type: 'test'
+  ...
+# Subtest: cost and profit columns are hidden from users without the right (and cashiers cannot open reports at all)
+ok 93 - cost and profit columns are hidden from users without the right (and cashiers cannot open reports at all)
+  ---
+  duration_ms: 379.085876
+  type: 'test'
+  ...
+# Subtest: Excel export: a real .xlsx that Excel-compatible readers open, with numbers (not text) and totals
+ok 94 - Excel export: a real .xlsx that Excel-compatible readers open, with numbers (not text) and totals
+  ---
+  duration_ms: 1359.223201
+  type: 'test'
+  ...
+# Subtest: xlsx writer: awkward text, empty tables and checksums
+ok 95 - xlsx writer: awkward text, empty tables and checksums
+  ---
+  duration_ms: 989.555985
+  type: 'test'
+  ...
+# Subtest: daily sheet report exports like any report; profit rows hidden without cost rights
+ok 96 - daily sheet report exports like any report; profit rows hidden without cost rights
+  ---
+  duration_ms: 145.475235
+  type: 'test'
+  ...
+# (node:1000) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: empty-bottle movements maintain customer balances and immutable history; crate tracking is disabled
+ok 97 - empty-bottle movements maintain customer balances and immutable history; crate tracking is disabled
+  ---
+  duration_ms: 132.973915
+  type: 'test'
+  ...
+# Subtest: returnable movements reject fractional or invalid quantities
+ok 98 - returnable movements reject fractional or invalid quantities
+  ---
+  duration_ms: 109.661965
+  type: 'test'
+  ...
+# Subtest: sale can record empty bottles on its bill and cancellation reverses the balance; crate inputs are ignored
+ok 99 - sale can record empty bottles on its bill and cancellation reverses the balance; crate inputs are ignored
+  ---
+  duration_ms: 137.264633
+  type: 'test'
+  ...
+# Subtest: cashier cannot record empty-container movements without the dedicated permission
+ok 100 - cashier cannot record empty-container movements without the dedicated permission
+  ---
+  duration_ms: 320.024162
+  type: 'test'
+  ...
+# (node:1007) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: partial return: stock back at cost, customer balance down, accounts and reports agree
+ok 101 - partial return: stock back at cost, customer balance down, accounts and reports agree
+  ---
+  duration_ms: 170.33645
+  type: 'test'
+  ...
+# Subtest: over-return, duplicate submit and cancel-after-return are refused correctly
+ok 102 - over-return, duplicate submit and cancel-after-return are refused correctly
+  ---
+  duration_ms: 122.815772
+  type: 'test'
+  ...
+# Subtest: walk-in with a discount: refund is cash and the discount is shared in proportion
+ok 103 - walk-in with a discount: refund is cash and the discount is shared in proportion
+  ---
+  duration_ms: 128.200853
+  type: 'test'
+  ...
+# Subtest: wholesale return reverses the wholesale revenue account; cashier cannot return goods
+ok 104 - wholesale return reverses the wholesale revenue account; cashier cannot return goods
+  ---
+  duration_ms: 412.363428
+  type: 'test'
+  ...
+# (node:1014) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: retail cash bill to walk-in: exact totals, stock, invoice number and accounts
+ok 105 - retail cash bill to walk-in: exact totals, stock, invoice number and accounts
+  ---
+  duration_ms: 140.641157
+  type: 'test'
+  ...
+# Subtest: wholesale bill loads wholesaler prices
+ok 106 - wholesale bill loads wholesaler prices
+  ---
+  duration_ms: 113.572522
+  type: 'test'
+  ...
+# Subtest: udhaar and partial payment: customer balance, receipt balances, ledger rows
+ok 107 - udhaar and partial payment: customer balance, receipt balances, ledger rows
+  ---
+  duration_ms: 121.920491
+  type: 'test'
+  ...
+# Subtest: walk-in must pay in full; payment rules
+ok 108 - walk-in must pay in full; payment rules
+  ---
+  duration_ms: 113.026414
+  type: 'test'
+  ...
+# Subtest: pressing Save twice makes ONE bill: stock, accounts and invoice number used once
+ok 109 - pressing Save twice makes ONE bill: stock, accounts and invoice number used once
+  ---
+  duration_ms: 120.123452
+  type: 'test'
+  ...
+# Subtest: not enough stock: whole bill is refused, nothing is saved, no invoice number used
+ok 110 - not enough stock: whole bill is refused, nothing is saved, no invoice number used
+  ---
+  duration_ms: 113.069368
+  type: 'test'
+  ...
+# Subtest: line validation: units, quantities, inactive and unknown products
+ok 111 - line validation: units, quantities, inactive and unknown products
+  ---
+  duration_ms: 128.988145
+  type: 'test'
+  ...
+# Subtest: up to 100 lines in one bill; 101 is refused
+ok 112 - up to 100 lines in one bill; 101 is refused
+  ---
+  duration_ms: 241.002779
+  type: 'test'
+  ...
+# Subtest: prices come from the database; only authorised users may change them
+ok 113 - prices come from the database; only authorised users may change them
+  ---
+  duration_ms: 336.895887
+  type: 'test'
+  ...
+# Subtest: discount: reduces the total, is its own account line, and cannot exceed the bill
+ok 114 - discount: reduces the total, is its own account line, and cannot exceed the bill
+  ---
+  duration_ms: 106.713225
+  type: 'test'
+  ...
+# Subtest: cancel a bill: stock returns, accounts and customer debt reverse exactly, only once
+ok 115 - cancel a bill: stock returns, accounts and customer debt reverse exactly, only once
+  ---
+  duration_ms: 112.796112
+  type: 'test'
+  ...
+# Subtest: cancelling after the customer paid the debt leaves them with a credit, never erases debt
+ok 116 - cancelling after the customer paid the debt leaves them with a credit, never erases debt
+  ---
+  duration_ms: 110.882112
+  type: 'test'
+  ...
+# Subtest: bills are permanent records: no editing, no deleting, only cancel; cashier cannot cancel
+ok 117 - bills are permanent records: no editing, no deleting, only cancel; cashier cannot cancel
+  ---
+  duration_ms: 317.85953
+  type: 'test'
+  ...
+# Subtest: old bills keep their product names and prices after the product changes
+ok 118 - old bills keep their product names and prices after the product changes
+  ---
+  duration_ms: 112.243163
+  type: 'test'
+  ...
+# Subtest: bill list: search by invoice, customer or phone; date filter; totals ignore cancelled
+ok 119 - bill list: search by invoice, customer or phone; date filter; totals ignore cancelled
+  ---
+  duration_ms: 110.310132
+  type: 'test'
+  ...
+# Subtest: dashboard shows real figures for the chosen day or month, ignoring cancelled bills
+ok 120 - dashboard shows real figures for the chosen day or month, ignoring cancelled bills
+  ---
+  duration_ms: 125.787663
+  type: 'test'
+  ...
+# Subtest: every bill leaves the books balanced and stock equal to its movements (many random operations)
+ok 121 - every bill leaves the books balanced and stock equal to its movements (many random operations)
+  ---
+  duration_ms: 224.542696
+  type: 'test'
+  ...
+# (node:1021) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: restore: scheduled, applied at next start, with a safety copy of what it replaces
+ok 122 - restore: scheduled, applied at next start, with a safety copy of what it replaces
+  ---
+  duration_ms: 417.530298
+  type: 'test'
+  ...
+# Subtest: restore refuses damaged, foreign, newer or unusable files and leaves the live data alone
+ok 123 - restore refuses damaged, foreign, newer or unusable files and leaves the live data alone
+  ---
+  duration_ms: 394.960751
+  type: 'test'
+  ...
+# Subtest: a restore that cannot be applied at start is dropped and the current data is kept
+ok 124 - a restore that cannot be applied at start is dropped and the current data is kept
+  ---
+  duration_ms: 128.131845
+  type: 'test'
+  ...
+# Subtest: JSON export and import round-trips every record
+ok 125 - JSON export and import round-trips every record
+  ---
+  duration_ms: 479.973569
+  type: 'test'
+  ...
+# Subtest: JSON with tampered numbers is refused (stock must match its movements)
+ok 126 - JSON with tampered numbers is refused (stock must match its movements)
+  ---
+  duration_ms: 207.909778
+  type: 'test'
+  ...
+# Subtest: automatic backups: made when due, rotated, copied to an extra folder, and a failing copy is reported not hidden
+ok 127 - automatic backups: made when due, rotated, copied to an extra folder, and a failing copy is reported not hidden
+  ---
+  duration_ms: 186.435428
+  type: 'test'
+  ...
+# Subtest: backups made in the same second never overwrite each other
+ok 128 - backups made in the same second never overwrite each other
+  ---
+  duration_ms: 143.05019
+  type: 'test'
+  ...
+# Subtest: Google Sheets script: wrong secret refused, rows updated in place by id, new rows appended
+ok 129 - Google Sheets script: wrong secret refused, rows updated in place by id, new rows appended
+  ---
+  duration_ms: 9.625239
+  type: 'test'
+  ...
+# Subtest: Sheets sync end to end: queued offline, sent when online, updated in place, never duplicated
+ok 130 - Sheets sync end to end: queued offline, sent when online, updated in place, never duplicated
+  ---
+  duration_ms: 291.04593
+  type: 'test'
+  ...
+# Subtest: a record changed while a send is in flight is sent again, not lost
+ok 131 - a record changed while a send is in flight is sent again, not lost
+  ---
+  duration_ms: 149.512019
+  type: 'test'
+  ...
+# Subtest: secrets stay with administrators; the Google script shows the secret code
+ok 132 - secrets stay with administrators; the Google script shows the secret code
+  ---
+  duration_ms: 316.581175
+  type: 'test'
+  ...
+# Subtest: logo upload: only real PNG/JPG pictures under 1 MB; receipts can read it; removable
+ok 133 - logo upload: only real PNG/JPG pictures under 1 MB; receipts can read it; removable
+  ---
+  duration_ms: 363.827446
+  type: 'test'
+  ...
+# Subtest: role permissions can be edited for cashiers; administrators cannot be reduced
+ok 134 - role permissions can be edited for cashiers; administrators cannot be reduced
+  ---
+  duration_ms: 371.885805
+  type: 'test'
+  ...
+# (node:1028) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: opening stock, damage, found stock and counts all reach the accounts at cost
+ok 135 - opening stock, damage, found stock and counts all reach the accounts at cost
+  ---
+  duration_ms: 140.829785
+  type: 'test'
+  ...
+# Subtest: upgrading Stage 2 data: existing stock is posted to the accounts once, nothing else changes
+ok 136 - upgrading Stage 2 data: existing stock is posted to the accounts once, nothing else changes
+  ---
+  duration_ms: 28.002717
+  type: 'test'
+  ...
+1..136
+# tests 136
+# suites 0
+# pass 136
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22235.617754

@@ -40,3 +40,10 @@ Bills screen mein bill ke saamne **Return items** dabayen. Jitni units wapas hai
 - Customer ka udhaar utna kam hota hai. Walk-in customer ko cash wapas milta hai.
 - Bill ki asal raqam aur rakam nahi badalti; wapsi alag record hoti hai (SR-0001).
 - Jis bill ka koi item wapas ho chuka ho, woh poora cancel nahi ho sakta. Baqi items wapas kar sakte hain.
+
+
+## Version 1.0.3: background operation and empty crates
+
+Closing the POS window hides it in the Windows system tray instead of stopping the program. This allows automatic backups and the existing Google Sheets sync queue to continue. Right-click the tray icon to open POS, run sync now, or exit completely. The packaged Windows application registers to start at Windows sign-in. Sync checks run every five minutes while the tray process is active; data remains queued locally while the PC or internet is unavailable.
+
+Empty-crate tracking has been removed from new bills and customer movement entry. Empty-bottle tracking remains available. Old crate movement records are retained for historical bills and audit integrity, but are no longer included in current customer balances.
