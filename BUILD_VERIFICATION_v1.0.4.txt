@@ -1,0 +1,23 @@
+Bismillah Traders POS v1.0.4 - GitHub Windows build workflow update
+
+Changes in this package:
+- Added .github/workflows/build-windows.yml for automatic/manual Windows EXE builds.
+- Workflow installs Node.js 22 dependencies, runs npm test, runs npm run dist,
+  checks that EXE files exist, and uploads them as a GitHub Actions artifact.
+- Added BUILD_WITH_GITHUB.md with upload and artifact-download steps.
+- Added a short GitHub build section to README.md.
+
+Local verification performed in this environment:
+- npm test: PASS (136 tests, 0 failures).
+- node --check across JavaScript files in electron/, src/, tests/, tools/: PASS.
+
+Not verified in this environment:
+- A fresh Windows GitHub Actions run of this exact ZIP.
+- Windows installer launch and real printer, microphone, and Google service behaviour.
+
+Important:
+- To activate the included workflow, extract the ZIP and upload the project contents
+  to the GitHub repository root, including .github/workflows/build-windows.yml.
+- Uploading the ZIP as a single file does not activate a workflow stored inside it.
+- This package workflow change does not implement Google OAuth/account switching or
+  full 28-tab Google Sheets sync. See RELEASE_NOTES_v1.0.4.md for feature limitations.
