@@ -255,3 +255,18 @@ details.more[open] summary { border-bottom:1px solid var(--line); margin-bottom:
 
 .row2 { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:16px; margin-bottom:16px; }
 @media (max-width:1240px) { .row2 { grid-template-columns:1fr; } }
+
+/* Local POS Assistant */
+.agent-log{display:flex;flex-direction:column;gap:12px;min-height:280px;max-height:52vh;overflow:auto;padding:6px 2px 14px}
+.agent-bubble{max-width:min(82%,720px);padding:12px 14px;border-radius:14px;line-height:1.5;font-size:14px;box-shadow:0 2px 8px rgba(12,34,75,.06)}
+.agent-bubble.bot{align-self:flex-start;background:var(--surface-2,#f1f5fb);border:1px solid var(--line)}
+.agent-bubble.user{align-self:flex-end;background:#e8efff;border:1px solid #cbd9fa}
+.agent-examples{display:flex;gap:7px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+.agent-log+.agent-examples+.muted{padding-bottom:2px}
+
+/* Local POS Assistant */
+.agent-log{display:flex;flex-direction:column;gap:12px;min-height:280px;max-height:52vh;overflow:auto;padding:6px 2px 14px}
+.agent-bubble{max-width:min(82%,720px);padding:12px 14px;border-radius:14px;line-height:1.5;font-size:14px;box-shadow:0 2px 8px rgba(12,34,75,.06)}
+.agent-bubble.bot{align-self:flex-start;background:var(--surface-2,#f1f5fb);border:1px solid var(--line)}
+.agent-bubble.user{align-self:flex-end;background:#e8efff;border:1px solid #cbd9fa}
+.agent-examples{display:flex;gap:7px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}

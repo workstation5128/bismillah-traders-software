@@ -19,6 +19,7 @@ const PERMISSIONS = {
     'customers.create': 'Add customers',
     'customers.manage': 'Edit customers and balances',
     'customers.payments': 'Receive customer payments',
+    'customers.returnables': 'Track empty bottles and crates',
   },
   Suppliers: { 'suppliers.manage': 'Manage suppliers and purchases', 'suppliers.payments': 'Pay suppliers' },
   Money: {

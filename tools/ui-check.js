@@ -5,7 +5,7 @@
  * Needs the `playwright` package and a Chromium build.
  */
 const { spawn } = require('child_process'); const fs = require('fs'); const os = require('os'); const path = require('path');
-let chromium; try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require('/home/claude/.npm-global/lib/node_modules/playwright')); }
+let chromium; try { ({ chromium } = require('playwright')); } catch { console.error('UI checks require Playwright. Install it in this project with: npm install --save-dev playwright, then install Chromium with: npx playwright install chromium'); process.exit(2); }
 
 const shots = process.argv[2] || path.join(os.tmpdir(), 'bt-shots'); fs.mkdirSync(shots, { recursive: true });
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bt-ui-')); const PORT = 5199;
@@ -70,8 +70,7 @@ const results = []; const ok = (name, cond, extra = '') => { results.push({ name
     await page.click('.page-head >> text=Add product'); await page.waitForSelector('.modal.wide');
     await page.fill('[name=name]', 'Cola'); await page.fill('[name=brand]', 'Coca-Cola'); await page.fill('[name=category]', 'Soft drinks'); await page.fill('[name=size]', '500ml');
     await page.fill('[name=openingPacks]', '50'); await page.fill('[name=bottlesPerPack]', '12');
-    ok('carton and crate are tucked into an optional section', !(await page.isVisible('[name=bottlesPerCarton]'))); await page.click('summary:has-text("carton or crate")');
-    await page.fill('[name=bottlesPerCarton]', '48'); await page.fill('[name=bottlesPerCrate]', '24');
+    ok('product setup stays simple: no carton or crate conversion fields', await page.locator('[name=bottlesPerCarton]').count() === 0 && await page.locator('[name=bottlesPerCrate]').count() === 0);
     await page.fill('[name=costPrice]', '40'); await page.fill('[name=retailPrice]', '45'); await page.fill('[name=wholesalePrice]', '43'); await page.fill('[name=lowStockAlert]', '60');
     const liveTxt = await page.textContent('.live-summary');
     ok('LIVE summary: 50 packs x 12 bottles = 600 bottles', liveTxt.includes('50 packs \u00d7 12 bottles = 600 bottles'), liveTxt.slice(0, 120));
@@ -79,11 +78,11 @@ const results = []; const ok = (name, cond, extra = '') => { results.push({ name
     ok('LIVE summary: wholesaler Rs. 43 -> Rs. 516 per pack; stock worth Rs. 24,000 at cost', liveTxt.includes('Rs. 516.00 per pack') && liveTxt.includes('Rs. 24,000.00'));
     await page.fill('[name=bottlesPerPack]', '24'); ok('LIVE summary updates instantly when bottles-per-pack changes', (await page.textContent('.live-summary')).includes('50 packs \u00d7 24 bottles = 1,200 bottles')); await page.fill('[name=bottlesPerPack]', '12');
     const prev = await page.textContent('.preview');
-    ok('live preview computes pack/carton/crate prices from per-bottle price', ['Rs. 540.00', 'Rs. 2,160.00', 'Rs. 1,080.00', 'Rs. 516.00', 'Rs. 480.00'].every((x) => prev.includes(x)), prev.slice(0, 160));
+    ok('live preview computes bottle and pack prices from per-bottle price', ['Rs. 45.00', 'Rs. 540.00', 'Rs. 43.00', 'Rs. 516.00'].every((x) => prev.includes(x)), prev.slice(0, 160));
     await shot('03c-product-form');
     await page.fill('[name=retailPrice]', '30'); ok('warns when retail price is below cost', (await page.textContent('.modal')).includes('below cost price')); await page.fill('[name=retailPrice]', '45');
     await page.click('.modal-foot .btn-primary'); await page.waitForSelector('.toast.ok:has-text("600 bottles")'); ok('product saved with 600 bottles opening stock', true);
-    ok('list shows stock in bottles and mixed units, prices per bottle', await page.$eval('tr:has-text("Cola")', (r) => ['600 bottles', '12 cartons, 1 crate', 'Rs. 45.00', 'Rs. 43.00', 'Rs. 40.00', 'In stock'].every((t) => r.textContent.includes(t))));
+    ok('list shows simple packs + loose bottles and per-bottle prices', await page.$eval('tr:has-text("Cola")', (r) => ['600 bottles', '50 packs + 0 loose bottles', 'Rs. 45.00', 'Rs. 43.00', 'Rs. 40.00', 'In stock'].every((t) => r.textContent.includes(t))));
     await page.click('.page-head >> text=Add product'); await page.waitForSelector('.modal.wide');
     await page.fill('[name=name]', 'Cola'); await page.fill('[name=brand]', 'coca-cola'); await page.fill('[name=size]', '500ML'); await page.fill('[name=retailPrice]', '45'); await page.fill('[name=wholesalePrice]', '43');
     await page.click('.modal-foot .btn-primary'); await page.waitForSelector('.form-error'); ok('duplicate product rejected', (await page.textContent('.form-error')).includes('already exists'));

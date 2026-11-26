@@ -17,6 +17,7 @@ const parties = require('./parties');
 const treasury = require('./treasury');
 const dates = require('./dates');
 const sync = require('./sync');
+const returnables = require('./returnables');
 const { can } = require('./permissions');
 
 const NOW = `strftime('%Y-%m-%dT%H:%M:%fZ','now')`;
@@ -53,6 +54,9 @@ function createSale(db, user, input) {
     if (!customer) throw notFound('Customer not found.');
     if (!customer.is_active) throw bad(`${customer.name} is disabled. Choose another customer.`);
     const isWalkIn = !!customer.is_system;
+    const hasEmpties = ['emptyBottlesGiven','emptyBottlesReturned'].some((k) => Number(input[k] || 0) > 0);
+    if (hasEmpties && !can(user.permissions, 'customers.returnables')) throw denied('You do not have permission to record empty bottles.');
+    if (hasEmpties && isWalkIn) throw bad('Choose a regular customer to track empty bottles on the bill.');
 
     // 3. Lines: prices come from the database (never trusted from the screen) unless an authorised user changed them
     const canEditPrice = can(user.permissions, 'billing.edit_price');
@@ -104,6 +108,7 @@ function createSale(db, user, input) {
       `INSERT INTO sales(invoice_no,idempotency_key,sale_date,customer_id,bill_type,subtotal,discount,total,paid,remaining,payment_method,payment_ref,cogs,prev_balance,new_balance,note,created_by)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
       invoiceNo, key, saleDate, customerId, billType, subtotal, discount, total, paid, remaining, method, payRef || null, cogs, prev, prev + remaining, note || null, user.id).lastInsertRowid;
+    returnables.recordForSale(db, user, saleId, customerId, invoiceNo, input, saleDate);
     for (const l of lines) {
       db.run(`INSERT INTO sale_items(sale_id,line_no,product_id,product_name,unit,unit_qty,unit_size,bottles,unit_price,line_total,cost_per_bottle,line_cost) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
         saleId, l.n, l.row.id, l.label, l.unit, l.qty, l.size, l.bottles, l.unitPrice, l.lineTotal, l.cost, l.lineCost);
@@ -142,6 +147,7 @@ function cancelSale(db, user, saleId, reason) {
     for (const it of db.all('SELECT * FROM sale_items WHERE sale_id = ? ORDER BY line_no', saleId)) {
       products.applyStock(db, { productId: it.product_id, change: it.bottles, type: 'sale_return', refType: 'invoice', refId: s.invoice_no, note: `Bill ${s.invoice_no} cancelled: ${why}`, userId: user.id, unitCost: it.cost_per_bottle });
     }
+    returnables.reverseSaleMovements(db, user, saleId, s.invoice_no, dates.today());
     db.run(`UPDATE sales SET status='cancelled', cancel_entry_id=?, cancelled_at=${NOW}, cancelled_by=?, cancel_reason=? WHERE id=?`, rev.id, user.id, why, saleId);
     sync.touch(db, 'sale', saleId); sync.touch(db, 'customer', s.customer_id);
     audit(db, user, 'sale.cancelled', 'sale', saleId, { invoiceNo: s.invoice_no, reason: why, total: s.total });
@@ -160,7 +166,7 @@ function getSale(db, id, { canCost = false } = {}) {
   return {
     id: s.id, invoiceNo: s.invoice_no, date: s.sale_date, timestamp: s.sale_ts, billType: s.bill_type, status: s.status,
     customer: { id: s.customer_id, name: s.customer_name, phone: s.customer_phone, address: s.customer_address, isWalkIn: !!s.walk_in },
-    items, subtotal: s.subtotal, discount: s.discount, total: s.total, paid: s.paid, remaining: s.remaining,
+    items, emptyMovements: returnables.getSaleMovements(db, id), subtotal: s.subtotal, discount: s.discount, total: s.total, paid: s.paid, remaining: s.remaining,
     paymentMethod: s.payment_method, paymentRef: s.payment_ref, prevBalance: s.prev_balance, newBalance: s.new_balance, note: s.note, cashier: s.cashier,
     cancelledAt: s.cancelled_at, cancelReason: s.cancel_reason, ...(canCost ? { cogs: s.cogs, grossProfit: s.total - s.cogs } : {}),
   };
