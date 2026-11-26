@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 - Fixes and partial sales returns
+Fixed: the Windows app could not load the Bills and New sale screens ("Failed to fetch dynamically imported module"). The app's file loader now reads each screen file directly, sets its file type, and logs any missing file to logs\renderer 404 lines. Tests check that every screen file exists and is served as JavaScript.
+Added: partial sales returns. Bills > Return items: choose how many units of each item came back and why. Stock goes back at the cost it left at; the customer's balance goes down (walk-in customers are refunded in cash); the discount is shared in proportion; reports and the dashboard show the net figures. A bill with returned items cannot be cancelled as a whole. Database upgrade 007.
+
 ## 1.0.0 - Stages 5 to 9: Purchases, Money, Reports, Data safety
 Added: purchases and purchase returns (cost price follows the latest purchase; any difference on stock in hand is an explicit Inventory Revaluation entry); expenses with custom categories; cash and bank accounts, deposits, withdrawals, transfers, bank charges; payment, receipt and journal vouchers and a register of every voucher with print; daily sheet from real transactions; profit and loss; monthly closing with locked months and password-protected reopening; 16 reports with Excel (.xlsx), PDF and print; restore from a backup (safety copy first, applied at restart); JSON export and import; automatic backups with rotation and an extra-folder copy; Google Sheets copy (queued offline, one-way); own logo upload; editable cashier permissions; user manual.
 Removed by request: empty bottle / crate tracking.

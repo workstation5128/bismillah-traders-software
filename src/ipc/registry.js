@@ -22,6 +22,7 @@ const backup = require('../core/backup');
 const products = require('../core/products');
 const parties = require('../core/parties');
 const sales = require('../core/sales');
+const saleReturns = require('../core/sale-returns');
 const metrics = require('../core/metrics');
 const purchases = require('../core/purchases');
 const treasury = require('../core/treasury');
@@ -207,6 +208,7 @@ function createApp({ dataDir, version = '0.0.0' }) {
     'sales.get': { perm: 'billing.reprint', fn: (c, p) => sales.getSale(db, Number(p?.id), { canCost: authLib.can(c.user.permissions, 'products.view_cost') }) },
     'sales.list': { perm: 'billing.reprint', fn: (_c, p) => sales.listSales(db, p) },
     'sales.cancel': { perm: 'billing.cancel', fn: (c, p) => sales.cancelSale(db, c.user, Number(p?.id), p?.reason) },
+    'sales.return': { perm: 'billing.cancel', fn: (c, p) => saleReturns.createReturn(db, c.user, p) },
 
     'dashboard.summary': { perm: 'dashboard.view', fn: (c, p) => {
       const mode = p?.mode === 'month' ? 'month' : 'day';

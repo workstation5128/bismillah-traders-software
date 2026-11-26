@@ -33,3 +33,10 @@ Profit ka hisaab: Gross Profit = Net Sales - Cost of Goods; Net Operating Profit
 
 ## 7. Masle ho to
 Backup lein. Phir screenshot aur `%AppData%\Bismillah Traders POS\logs` ki file bhej dein.
+
+## 8. Bill ke kuch items wapas (partial return)
+Bills screen mein bill ke saamne **Return items** dabayen. Jitni units wapas hain unki tadad likhein, wajah likhein, phir **Save return**.
+- Stock wapas shelf par aata hai (usi qeemat par jis par nikla tha).
+- Customer ka udhaar utna kam hota hai. Walk-in customer ko cash wapas milta hai.
+- Bill ki asal raqam aur rakam nahi badalti; wapsi alag record hoti hai (SR-0001).
+- Jis bill ka koi item wapas ho chuka ho, woh poora cancel nahi ho sakta. Baqi items wapas kar sakte hain.

@@ -1,7 +1,7 @@
 # Bismillah Traders POS 1.0.0
 
 Offline Windows desktop POS and accounting for Bismillah Traders (Cold Drinks & Juices).
-**Version 1.0.0 - all planned stages.** Products and stock, customers and suppliers, billing and printing, purchases, expenses, bank and cash, vouchers, daily sheet, monthly closing, 16 reports (Excel, PDF), backup, restore, JSON export/import, automatic backups, Google Sheets copy. Empty bottle / crate tracking was removed by the owner's decision. See `docs/USER-MANUAL.md`.
+**Version 1.0.1 - all planned stages, with partial sales returns and the Windows screen-loading fix.** Products and stock, customers and suppliers, billing and printing, purchases, expenses, bank and cash, vouchers, daily sheet, monthly closing, 16 reports (Excel, PDF), backup, restore, JSON export/import, automatic backups, Google Sheets copy. Empty bottle / crate tracking was removed by the owner's decision. See `docs/USER-MANUAL.md`.
 
 ## Run it on your Windows 10 PC
 
@@ -25,7 +25,7 @@ Creates `dist\Bismillah Traders POS Setup 1.0.0.exe` (installer) and `dist\Bismi
 
 ### Run the checks
 ```
-npm test            # 123 back-end tests (needs Node 22.5 or newer)
+npm test            # 131 back-end tests (needs Node 22.5 or newer)
 node tools/ui-check.js   # browser-driven UI check (needs: npm i -D playwright, then npx playwright install chromium)
 ```
 
@@ -67,7 +67,7 @@ Updating or reinstalling the program never touches this folder. Before any datab
 - Logo assets: emblem (cut-out PNGs), BT monogram SVG/PNG, Windows icon, 1-bit receipt logos for 58 mm and 80 mm
 
 ## Not built
-Partial sales returns, direct Google Drive login (use Google Sheets copy / extra backup folder), import of old Phase 3.1 data (needs those files). Earlier lines below describe each stage as it was added.
+Direct Google Drive login (use Google Sheets copy / extra backup folder), import of old Phase 3.1 data (needs those files). Earlier lines below describe each stage as it was added.
 
 ## (old note) Not built yet
 Purchases, expenses, bank, vouchers, daily sheet, monthly closing, reports, restore, JSON export/import, automatic and Google Drive backup, logo upload. See `CHANGELOG.md` for the schedule.

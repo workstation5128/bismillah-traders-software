@@ -2,7 +2,7 @@
 const { app, BrowserWindow, ipcMain, Menu, dialog, shell, protocol, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
-const { pathToFileURL } = require('url');
+const { serve: serveRenderer } = require('./protocol');
 
 const RENDERER_ROOT = path.join(__dirname, '..', 'src', 'renderer');
 // Serve the UI from app://bt/ (not file://) so ES modules, fetch and the CSP behave consistently.
@@ -45,10 +45,9 @@ if (!app.requestSingleInstanceLock()) {
     });
 
     protocol.handle('app', (req) => {
-      const rel = decodeURIComponent(new URL(req.url).pathname);
-      const file = path.normalize(path.join(RENDERER_ROOT, rel === '/' ? 'index.html' : rel));
-      if (!file.startsWith(RENDERER_ROOT)) return new Response('Forbidden', { status: 403 });
-      return net.fetch(pathToFileURL(file).toString());
+      const r = serveRenderer(RENDERER_ROOT, req.url);
+      if (r.status !== 200) logLine(path.join(app.getPath('userData'), 'logs'), `renderer 404 ${req.url}`);
+      return new Response(r.body, { status: r.status, headers: { 'content-type': r.mime, 'cache-control': 'no-store' } });
     });
 
     // ---- printing (needs the main process). Only a signed-in user may print; the HTML is shown in a script-less hidden window. ----

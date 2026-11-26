@@ -137,6 +137,7 @@ function cancelSale(db, user, saleId, reason) {
     const s = db.get('SELECT * FROM sales WHERE id = ?', saleId);
     if (!s) throw notFound('Bill not found.');
     if (s.status === 'cancelled') throw conflict(`Bill ${s.invoice_no} has already been cancelled.`);
+    if (db.get('SELECT 1 x FROM sale_returns WHERE sale_id = ?', saleId)) throw conflict(`Bill ${s.invoice_no} has items already returned, so it cannot be cancelled as a whole. Return the remaining items instead.`);
     const rev = journal.reverseEntry(db, s.journal_entry_id, { date: dates.today(), reason: `bill ${s.invoice_no} cancelled: ${why}`, userId: user.id });
     for (const it of db.all('SELECT * FROM sale_items WHERE sale_id = ? ORDER BY line_no', saleId)) {
       products.applyStock(db, { productId: it.product_id, change: it.bottles, type: 'sale_return', refType: 'invoice', refId: s.invoice_no, note: `Bill ${s.invoice_no} cancelled: ${why}`, userId: user.id, unitCost: it.cost_per_bottle });
@@ -152,7 +153,7 @@ function getSale(db, id, { canCost = false } = {}) {
   const s = db.get(`SELECT s.*, c.name AS customer_name, c.phone AS customer_phone, c.address AS customer_address, c.is_system AS walk_in, u.display_name AS cashier
                       FROM sales s JOIN customers c ON c.id = s.customer_id LEFT JOIN users u ON u.id = s.created_by WHERE s.id = ?`, id);
   if (!s) throw notFound('Bill not found.');
-  const items = db.all('SELECT * FROM sale_items WHERE sale_id = ? ORDER BY line_no', id).map((i) => ({
+  const items = db.all(`SELECT i.*, COALESCE((SELECT SUM(r.bottles) FROM sale_return_items r WHERE r.sale_item_id = i.id),0) AS returned_bottles FROM sale_items i WHERE i.sale_id = ? ORDER BY i.line_no`, id).map((i) => ({ saleItemId: i.id, returnedBottles: i.returned_bottles,
     lineNo: i.line_no, productId: i.product_id, name: i.product_name, unit: i.unit, unitQty: i.unit_qty, unitSize: i.unit_size, bottles: i.bottles, unitPrice: i.unit_price, lineTotal: i.line_total,
     ...(canCost ? { costPerBottle: i.cost_per_bottle, lineCost: i.line_cost } : {}),
   }));

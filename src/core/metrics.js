@@ -7,12 +7,12 @@ const reports = require('./reports');
 
 function dashboard(db, mode, value, { canCost }) {
   const { from, to } = dates.range(mode, value);
-  const s = db.get(`SELECT COUNT(*) bills, COALESCE(SUM(total),0) sales, COALESCE(SUM(remaining),0) udhaar FROM sales WHERE status = 'posted' AND sale_date BETWEEN ? AND ?`, from, to);
+  const s = db.get(`SELECT COUNT(*) bills, COALESCE(SUM(total),0) sales, COALESCE(SUM(remaining),0) udhaar FROM sales_net WHERE status = 'posted' AND sale_date BETWEEN ? AND ?`, from, to);
   // Cash that actually reached the cash drawer from customers in the period (bills paid in cash + receipts), net of cancellations.
   const cash = db.get(`SELECT COALESCE(SUM(l.debit - l.credit),0) v FROM journal_lines l JOIN journal_entries e ON e.id = l.entry_id JOIN accounts a ON a.id = l.account_id
-                        WHERE a.code = '1000' AND e.source_type IN ('sale','receipt') AND e.entry_date BETWEEN ? AND ?`, from, to).v;
+                        WHERE a.code = '1000' AND e.source_type IN ('sale','receipt','sale_return') AND e.entry_date BETWEEN ? AND ?`, from, to).v;
   const recent = db.all(`SELECT s.id, s.invoice_no AS invoiceNo, s.sale_ts AS timestamp, s.total, s.status, s.remaining, c.name AS customerName
-                           FROM sales s JOIN customers c ON c.id = s.customer_id ORDER BY s.id DESC LIMIT 8`);
+                           FROM sales_net s JOIN customers c ON c.id = s.customer_id ORDER BY s.id DESC LIMIT 8`);
   const pl = reports.profitLoss(db, { from, to }); const bal = reports.balances(db, to);
   return {
     metrics: {
